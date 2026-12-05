@@ -1,0 +1,19 @@
+<!-- Ôn Hóa · Anh Nguyên Đặng. Dán đoạn này vào phần tử "Mã HTML" trên LadiPage (thay đoạn mã cũ). Web tự tải bản mới nhất từ GitHub, không cần dán lại nữa. -->
+<div id="onhoa-boot" style="position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;font:16px system-ui,sans-serif;color:#666">Đang tải bài ôn…</div>
+<script>
+(function(){
+  var URL_APP = "https://nguyendang2201.github.io/on-hoa/app.html";
+  var boot = document.getElementById("onhoa-boot");
+  function run(html){
+    var box = document.createElement("div"); box.innerHTML = html; document.body.appendChild(box);
+    var ss = box.querySelectorAll("script");
+    for (var i = 0; i < ss.length; i++){ var o = ss[i], n = document.createElement("script"); if (o.src) n.src = o.src; else n.text = o.text; o.parentNode.replaceChild(n, o); }
+    if (boot) boot.parentNode.removeChild(boot);
+  }
+  function fallback(){ var c = null; try { c = localStorage.getItem("oh_app"); } catch(e){} if (c) run(c); else if (boot) boot.textContent = "Mạng hơi yếu, bạn tải lại trang giúp nhé."; }
+  fetch(URL_APP + "?v=" + Math.floor(Date.now() / 60000), {cache: "no-store"})
+    .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+    .then(function(h){ try { localStorage.setItem("oh_app", h); } catch(e){} run(h); })
+    .catch(fallback);
+})();
+</script>
