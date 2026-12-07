@@ -10,9 +10,9 @@
 /* VOICE: thân thiện, rõ ràng, nói với học sinh như anh khóa trên
    IDEA: sổ tay ôn tập: mỗi chương là một trang, mỗi dạng là một dòng để tích
    PICTURE: thẻ tiến độ theo chương với nút "Ôn tiếp"
-   COLOUR and TYPE: nền trắng cố định, chữ đen than, cam làm điểm nhấn; Be Vietnam Pro
+   COLOUR and TYPE: theo brand ADVO (cam, xanh lá, xanh dương, đỏ); Montserrat viết hoa cho tiêu đề, Inter cho nội dung
    LAYOUT: một cột chính, thẻ trắng viền mảnh; mọi style gói trong #onhoa để không ảnh hưởng LadiPage */
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap');
 #onhoa{--bg:#ffffff;--soft:#F7F7F5;--ink:#222222;--muted:#666666;--line:#E6E4E0;--accent:#F89524;--accent-ink:#A85500;--accent-soft:#FFF4E5;--ok:#2f9e46;--ok-soft:#EAF7ED;--bad:#d2412f;--bad-soft:#FDEDEB;
   color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;text-align:left;
   position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:2147480000}
@@ -288,6 +288,27 @@
 @media (max-width:640px){#onhoa .pgrid,#onhoa .hero,#onhoa .cards,#onhoa .opts{grid-template-columns:minmax(0,1fr)}#onhoa .who span{display:none}#onhoa .row .meta{display:none}}
 @media (max-width:560px){#onhoa .brand .sep,#onhoa .brand .txt{display:none}#onhoa .hphoto,#onhoa .hphoto img{min-height:0;aspect-ratio:4/3;height:auto}}
 @media (prefers-reduced-motion:reduce){#onhoa *{transition:none!important}}
+
+/* ===== ADVO BRAND (theo Brand Style Guide): cam #F89524 · xanh lá #32B34C · xanh dương #283986 · đỏ logo ===== */
+#onhoa{--accent-ink:#283986;--navy:#283986;--navy-soft:#ECEEF6;--accent-soft:#FEF1E1;--ok:#23862F;--okb:#32B34C;--ok-soft:#E3F5E6;--bad:#CC2229;--bad-soft:#FBE7E8;
+  font-family:"Inter","Helvetica Neue",Arial,sans-serif}
+#onhoa h1,#onhoa h2,#onhoa .exhead h1{font-family:"Montserrat","Futura",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:0;color:var(--ink)}
+#onhoa h1{font-size:clamp(26px,4.4vw,40px);line-height:1.12}
+#onhoa h2{font-size:clamp(19px,2.6vw,24px)}
+#onhoa .brand{gap:18px}
+#onhoa .brand .sep{display:none}
+#onhoa .brand img.logo{height:34px}
+#onhoa .top{border-bottom:3px solid var(--accent)}
+#onhoa .btn.course{color:var(--navy);border-color:var(--navy)}
+#onhoa .btn.course:hover{background:var(--navy-soft)}
+#onhoa .exbar{background:var(--navy);border-top:0;color:#fff}
+#onhoa .exbar .note{color:#DDE1EE}
+#onhoa .exbar .extime{color:#fff}
+#onhoa .st.live{background:var(--navy);color:#fff}
+#onhoa .st.soon{color:var(--navy);border-color:var(--accent)}
+#onhoa .exlock{background:var(--navy-soft);border-color:var(--navy)}
+#onhoa .exlock .cd{color:var(--navy)}
+#onhoa .tag{color:var(--ok)}
 </style>
 
 <div id="onhoa">
