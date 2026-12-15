@@ -742,8 +742,9 @@ function gradeExam(e, a){
     else if (q.part === "II") { var n = q.items.filter(function(it){ return u && u[it.y] === it.ans; }).length; s.II += II_PTS[n] || 0; if (n < q.items.length) s.wrong.push(q.key); }
     else if (q.part === "III") { if (sameAns(u, q.ans)) s.III += e.p3 || 0.25; else s.wrong.push(q.key); }
   });
+  var raw = (s.I + s.II + s.III) * (e.f || 1);
   ["I", "II", "III"].forEach(function(k){ s[k] = Math.round(s[k] * (e.f || 1) * 100) / 100; });
-  s.total = Math.round((s.I + s.II + s.III) * 100) / 100;
+  s.total = Math.min(10, Math.round(raw * 100) / 100);
   return s;
 }
 function rawMax(e, part){ var p = e.parts[part] || []; return part === "II" ? p.length : part === "IV" ? 0 : p.length * (part === "III" ? e.p3 || 0.25 : 0.25); }
