@@ -182,7 +182,7 @@
 #onhoa .st.soon{background:#fff;color:var(--accent-ink);border:1.5px solid var(--accent)}
 #onhoa .st.closed{background:#EEEDEA;color:#555}
 #onhoa .st.new{background:#2f9e46;color:#fff}
-#onhoa .exnew{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#EAF7ED;color:#1d6b30;font-weight:600}
+#onhoa .exgrp.newgrp{border-color:#2f9e46;background:#F4FBF5}.exgrp.newgrp h3{color:#1d6b30}.exnew{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#EAF7ED;color:#1d6b30;font-weight:600}
 #onhoa .exlock{padding:14px 16px;border-radius:12px;background:#FFF4E5;border:1.5px dashed var(--accent);font-weight:700;margin:0 0 16px}
 #onhoa .exlock .cd{font-size:28px;font-weight:800;color:var(--accent-ink);display:block;margin-top:4px}
 #onhoa .exitem span{font-size:14px;color:var(--accent-ink);font-weight:600}
@@ -773,10 +773,10 @@ function exItems(list, big){
                : '<a class="exitem" href="#' + e.id + '"><b>' + esc(e.name) + '</b><span>' + sub + '</span>' + tag + '</a>'; }).join("");
 }
 function exGroups(lop, big){
-  var ex = examsOf(lop), ck = ex.filter(function(e){ return e.kind !== "on"; }), on = ex.filter(function(e){ return e.kind === "on"; });
-  var nw = ex.filter(function(e){ return e.isNew; });
-  var head = nw.length ? '<p class="exnew">Cập nhật đề mới: ' + nw.map(function(e){ return esc(e.name); }).join(", ") + '</p>' : "";
-  function grp(t, n, l){ return '<div class="exgrp"><h3>' + t + '<span>' + l.length + ' đề</span></h3><p class="note">' + n + '</p><div class="exlist">' + (l.length ? exItems(l, big) : '<p class="note">Đề đang cập nhật.</p>') + '</div></div>'; }
+  var all = examsOf(lop), nw = all.filter(function(e){ return e.isNew; }), ex = all.filter(function(e){ return !e.isNew; });
+  var ck = ex.filter(function(e){ return e.kind !== "on"; }), on = ex.filter(function(e){ return e.kind === "on"; });
+  function grp(t, n, l, c){ return '<div class="exgrp' + (c ? " " + c : "") + '"><h3>' + t + '<span>' + l.length + ' đề</span></h3><p class="note">' + n + '</p><div class="exlist">' + (l.length ? exItems(l, big) : '<p class="note">Đề đang cập nhật.</p>') + '</div></div>'; }
+  var head = nw.length ? grp("Đề mới cập nhật", "Đề vừa thêm lên web, làm ngay để luyện thêm.", nw, "newgrp") : "";
   return head + grp("Đề thi thử cuối kì 1", "Đề đầy đủ như thi thật, bấm giờ, có điểm và lời giải.", ck) + (!on.length && !DATA[lop] ? "" : grp("Đề ôn tập theo chủ đề", "Bài kiểm tra ngắn từng phần, làm nhanh để chắc kiến thức.", on));
 }
 function examCard(lop){
