@@ -181,6 +181,8 @@
 #onhoa .st.live{background:#222;color:#FFD39A}
 #onhoa .st.soon{background:#fff;color:var(--accent-ink);border:1.5px solid var(--accent)}
 #onhoa .st.closed{background:#EEEDEA;color:#555}
+#onhoa .st.new{background:#2f9e46;color:#fff}
+#onhoa .exnew{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#EAF7ED;color:#1d6b30;font-weight:600}
 #onhoa .exlock{padding:14px 16px;border-radius:12px;background:#FFF4E5;border:1.5px dashed var(--accent);font-weight:700;margin:0 0 16px}
 #onhoa .exlock .cd{font-size:28px;font-weight:800;color:var(--accent-ink);display:block;margin-top:4px}
 #onhoa .exitem span{font-size:14px;color:var(--accent-ink);font-weight:600}
@@ -730,6 +732,7 @@ function buildExams(rows, ds){
     e.open = m ? vnTime(m[6]) : 0; e.close = m ? vnTime(m[7]) : 0;
     if (m && String(m[1] || "").trim()) e.name = String(m[1]).trim();
     e.kind = m && String(m[5] || "").trim().toLowerCase().indexOf("ôn") === 0 ? "on" : "ck";
+    e.isNew = !!(m && /\[\s*m[ớo]i\s*\]/i.test(String(m[4] || "")));
     e.pass = m ? String(m[8] || (String(m[4] || "").match(/m[ậa]t\s*kh[ẩa]u\s*:\s*(\S+)/i) || [])[1] || "").trim().toLowerCase() : "";
     e.min = m && +String(m[2]).replace(",", ".") > 0 ? Math.round(+String(m[2]).replace(",", ".")) : 50;
     if (e.nl) { e.p3 = 0.5; e.open = 0; e.close = 0; e.kind = "nl"; }
@@ -765,14 +768,16 @@ function answeredCount(e, a){ return e.list.filter(function(q){ var u = a[q.key]
 
 function exItems(list, big){
   var res = store.get("oh_exres", {});
-  return list.map(function(e){ var r = res[e.code], sub = (r ? "Điểm gần nhất: " + nf(r.total) + "/10" : (e.soon ? "" : e.list.length + " câu · ") + e.min + " phút") + (e.pass ? " · cần mật khẩu" : ""), tag = exStateTag(e), go = e.soon ? "Xem →" : r ? "Làm lại →" : "Làm đề →";
+  return list.map(function(e){ var r = res[e.code], sub = (r ? "Điểm gần nhất: " + nf(r.total) + "/10" : (e.soon ? "" : e.list.length + " câu · ") + e.min + " phút") + (e.pass ? " · cần mật khẩu" : ""), tag = (e.isNew ? '<span class="st new">Mới cập nhật</span>' : "") + exStateTag(e), go = e.soon ? "Xem →" : r ? "Làm lại →" : "Làm đề →";
     return big ? '<a class="exitem" href="#' + e.id + '"><span><b>' + esc(e.name) + '</b><small>' + sub + '</small>' + tag + '</span><span class="go">' + go + '</span></a>'
                : '<a class="exitem" href="#' + e.id + '"><b>' + esc(e.name) + '</b><span>' + sub + '</span>' + tag + '</a>'; }).join("");
 }
 function exGroups(lop, big){
   var ex = examsOf(lop), ck = ex.filter(function(e){ return e.kind !== "on"; }), on = ex.filter(function(e){ return e.kind === "on"; });
+  var nw = ex.filter(function(e){ return e.isNew; });
+  var head = nw.length ? '<p class="exnew">Cập nhật đề mới: ' + nw.map(function(e){ return esc(e.name); }).join(", ") + '</p>' : "";
   function grp(t, n, l){ return '<div class="exgrp"><h3>' + t + '<span>' + l.length + ' đề</span></h3><p class="note">' + n + '</p><div class="exlist">' + (l.length ? exItems(l, big) : '<p class="note">Đề đang cập nhật.</p>') + '</div></div>'; }
-  return grp("Đề thi thử cuối kì 1", "Đề đầy đủ như thi thật, bấm giờ, có điểm và lời giải.", ck) + (!on.length && !DATA[lop] ? "" : grp("Đề ôn tập theo chủ đề", "Bài kiểm tra ngắn từng phần, làm nhanh để chắc kiến thức.", on));
+  return head + grp("Đề thi thử cuối kì 1", "Đề đầy đủ như thi thật, bấm giờ, có điểm và lời giải.", ck) + (!on.length && !DATA[lop] ? "" : grp("Đề ôn tập theo chủ đề", "Bài kiểm tra ngắn từng phần, làm nhanh để chắc kiến thức.", on));
 }
 function examCard(lop){
   if (!examsOf(lop).length) return "";
