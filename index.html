@@ -230,7 +230,7 @@
 #onhoa .dsv b{color:var(--ink)}
 #onhoa .exq .yt{margin-top:10px}
 @media (max-width:640px){#onhoa .dsrow{flex-direction:column}#onhoa .dsv{text-align:left}#onhoa .exbar .wrap{gap:8px;min-height:58px}#onhoa #ex-cnt{display:none}}
-#onhoa .hubgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+#onhoa .hubgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:8px}
 #onhoa .hubcol{border:1.5px solid var(--line);border-radius:18px;padding:18px;background:var(--bg)}
 #onhoa .hubcol.mine{border-color:var(--accent)}
 #onhoa .hubcol h2{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -334,7 +334,7 @@
     <h2 id="oh-lg-t">Bắt đầu ôn nào!</h2>
     <p class="note" style="margin:0">Điền một lần thôi. Lần sau đổi máy, bạn chỉ cần nhập đúng số điện thoại này là lấy lại được tiến độ.</p>
     <label class="f" for="oh-ten">Họ và tên</label><input id="oh-ten" autocomplete="name" required>
-    <label class="f" for="oh-lop">Lớp</label><select id="oh-lop"><option value="10">Lớp 10</option><option value="11">Lớp 11</option></select>
+    <label class="f" for="oh-lop">Lớp</label><select id="oh-lop"><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option></select>
     <label class="f" for="oh-truong">Trường</label><input id="oh-truong" required>
     <label class="f" for="oh-sdt">Số điện thoại / Zalo</label><input id="oh-sdt" inputmode="tel" autocomplete="tel" required>
     <div class="err" id="oh-lg-err"></div>
@@ -426,6 +426,7 @@ function pct(list){ return list.length ? Math.round(list.filter(function(l){ ret
 function doneCount(list){ return list.filter(function(l){ return prog[l.id] && prog[l.id].done; }).length; }
 function findLesson(id){ for (var k in ALL) { for (var i = 0; i < ALL[k].length; i++) if (ALL[k][i].id === id) return {lop: k, i: i, l: ALL[k][i]}; } return null; }
 function meter(p, label, right){ return '<div class="meter"><div class="meter-l"><span>' + label + '</span><span>' + (right || p + "%") + '</span></div><div class="bar"><span style="width:' + p + '%"></span></div></div>'; }
+function LN(l){ return DATA[l] ? DATA[l].name : "Hóa " + l; }
 function lopOf(){ return user && DATA[user.lop] ? user.lop : "10"; }
 
 // ===== Kết nối Google Sheet =====
@@ -552,6 +553,7 @@ function detailHtml(lop, ci, bi){
 }
 
 function viewHome(){
+  var only = user && !DATA[user.lop] && examsOf(user.lop).length ? user.lop : "";
   var lop = lopOf(), d = DATA[lop], list = ALL[lop] || [], nx = nextLesson(lop), name = user ? String(user.ten).trim().split(" ").pop() : "";
   var chRows = d ? d.chapters.map(function(c){
     var ls = list.filter(function(l){ return l.chap === c; });
@@ -567,20 +569,20 @@ function viewHome(){
     '<span class="goal">Mục tiêu: ôn hết lộ trình, tự tin 8+ cuối kì 1</span>' +
     '<h1>Tự ôn Hóa 10, Hóa 11 cuối kì 1</h1>' +
     '<p class="lead">Chủ đề cuối kì được chia thành từng dạng nhỏ, có video anh Nguyên hướng dẫn và bài tập tự luyện.</p>' +
-    '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (user ? '<a class="btn" href="#hoa' + lop + '">Vào ' + esc(d ? d.name : "") + '</a>' : '<button class="btn" id="oh-go">Bắt đầu ôn</button>') + (MAP[lop] ? '<a class="btn ghost" href="#ban-do-' + lop + '">Bản đồ đề thi ' + esc(d.name) + '</a>' : "") + guide + '</div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (only ? '<a class="btn" href="#de-thi-' + only + '">Vào đề Hóa ' + only + '</a>' : user ? '<a class="btn" href="#hoa' + lop + '">Vào ' + esc(d ? d.name : "") + '</a>' : '<button class="btn" id="oh-go">Bắt đầu ôn</button>') + (MAP[lop] && !only ? '<a class="btn ghost" href="#ban-do-' + lop + '">Bản đồ đề thi ' + esc(d.name) + '</a>' : "") + guide + '</div>' +
   '</div><figure class="hphoto"><img src="' + PHOTO + '" alt="Anh Nguyên cùng học sinh ADVO trong lớp học"><figcaption><b>“When nobody believes in you, ADVO believes in you.”</b></figcaption></figure></div></div>' +
-  '<div class="wrap" style="padding-bottom:clamp(28px,5vw,56px)"><div class="pcard">' +
+  (only ? '<div class="wrap" style="padding-bottom:clamp(28px,5vw,56px)">' + examCard(only) + '</div>' : '<div class="wrap" style="padding-bottom:clamp(28px,5vw,56px)"><div class="pcard">' +
     '<div class="ptop"><div><div class="note">' + (user ? "Tiến độ của " + esc(name) : "Tiến độ của bạn") + '</div>' +
     '<div class="sum">' + esc(d ? d.name : "") + ': đã ôn ' + doneCount(list) + '/' + list.length + ' dạng (' + pct(list) + '%)</div></div>' + btn + '</div>' +
     '<div class="bar" style="margin-top:12px"><span style="width:' + pct(list) + '%"></span></div>' +
     '<div class="pgrid">' + chRows + '</div>' +
-  '</div>' + (user ? '<div style="margin-top:18px">' + examCard(lop) + '</div>' : "") + '</div>' +
+  '</div>' + (user ? '<div style="margin-top:18px">' + examCard(lop) + '</div>' : "") + '</div>') +
   '<div class="wrap band" style="padding-top:0"><h2>Chọn lớp của bạn</h2><div class="cards">' +
     ["10","11"].filter(function(k){ return DATA[k]; }).map(function(k){
       return '<div class="card"><div style="display:flex;gap:8px;align-items:center">' + DATA[k].chapters.map(function(c){ return chIcon(c.name); }).join("") + '</div><div class="big">' + DATA[k].name + '</div>' +
         '<p class="note" style="margin:0">' + ALL[k].length + ' dạng bài · ' + DATA[k].chapters.map(function(c){ return esc(c.name.split(".")[0]); }).join(", ") + '</p>' +
         meter(pct(ALL[k]), "Đã ôn") + '<a class="btn" href="#hoa' + k + '">Vào ôn ' + DATA[k].name + '</a></div>';
-    }).join("") +
+    }).join("") + (examsOf("12").length ? '<div class="card"><div class="big">Hóa 12</div><p class="note" style="margin:0">' + examsOf("12").length + ' đề thi thử cuối kì 1 · bấm giờ, có lời giải</p><a class="btn" href="#de-thi-12">Vào đề Hóa 12</a></div>' : "") +
   '</div></div>' +
   '<div class="wrap band" id="cach-on" style="padding-top:0"><h2>Ôn như thế nào?</h2><div class="steps">' +
     '<div class="step">' + icon("sach") + '<b>Tự làm bài mẫu</b><span>Giải trước, rồi mở lời giải để so.</span></div>' +
@@ -592,7 +594,7 @@ function viewHome(){
 }
 
 function viewClass(lop){
-  var d = DATA[lop]; if (!d) { location.hash = "trang-chu"; return; }
+  var d = DATA[lop]; if (!d) { location.hash = examsOf(lop).length ? "de-thi-" + lop : "trang-chu"; return; }
   app.innerHTML = '<div class="wrap band"><div class="crumb"><a href="#trang-chu">Trang chủ</a> / ' + d.name + '</div>' +
     '<h1>' + d.name + ' · ôn cuối kì 1</h1><p class="lead">Đi lần lượt từ trên xuống. Dạng nào đã chắc thì làm bài mẫu, tích "đã hiểu" rồi làm nhanh 3 câu.</p>' +
     (MAP[lop] ? (function(){ var sm = mapSummary(lop); return '<div class="mapcta"><div><b>Chưa biết đề thi gồm những gì?</b><span class="note">Xem bản đồ đề thi: đã chắc ' + sm.n + '/' + sm.all + ' khối kiến thức.</span></div><a class="btn" href="#ban-do-' + lop + '">Xem bản đồ đề thi →</a></div>'; })() : "") + examCard(lop) +
@@ -705,7 +707,7 @@ function buildExams(rows, ds){
   var out = {};
   (rows || []).forEach(function(r){
     var code = String(r[0] || "").trim().toUpperCase(); if (!code) return;
-    var m = code.match(/^H(1[01])-(DE|NL)(\d+)$/); if (!m) return;
+    var m = code.match(/^H(1[012])-(DE|NL)(\d+)$/); if (!m) return;
     var e = out[code] || (out[code] = {code: code, id: code.toLowerCase(), lop: m[1], n: +m[3], nl: m[2] === "NL", name: String(r[1] || "Đề " + m[2]).trim(), parts: {}, list: []});
     var part = String(r[2] || "").trim().toUpperCase(), num = String(r[3] || "").trim(), y = String(r[4] || "").trim().toLowerCase();
     if (!PART_NAME[part] || !num) return;
@@ -719,7 +721,7 @@ function buildExams(rows, ds){
   var meta = {};
   (ds || []).forEach(function(r){ var c = String(r[0] || "").trim().toUpperCase(); if (c) meta[c] = r; });
   Object.keys(meta).forEach(function(k){
-    var m = meta[k], mm = k.match(/^H(1[01])-DE(\d+)$/), op = vnTime(m[6]);
+    var m = meta[k], mm = k.match(/^H(1[012])-DE(\d+)$/), op = vnTime(m[6]);
     if (mm && !out[k] && op > Date.now() && !/^kh/i.test(String(m[3] || "").trim())) out[k] = {code: k, id: k.toLowerCase(), lop: mm[1], n: +mm[2], name: String(m[1] || "Đề " + mm[2]).trim(), parts: {}, list: [], soon: true};
   });
   Object.keys(out).forEach(function(k){
@@ -728,6 +730,7 @@ function buildExams(rows, ds){
     e.open = m ? vnTime(m[6]) : 0; e.close = m ? vnTime(m[7]) : 0;
     if (m && String(m[1] || "").trim()) e.name = String(m[1]).trim();
     e.kind = m && String(m[5] || "").trim().toLowerCase().indexOf("ôn") === 0 ? "on" : "ck";
+    e.pass = m ? String(m[8] || (String(m[4] || "").match(/m[ậa]t\s*kh[ẩa]u\s*:\s*(\S+)/i) || [])[1] || "").trim().toLowerCase() : "";
     e.min = m && +String(m[2]).replace(",", ".") > 0 ? Math.round(+String(m[2]).replace(",", ".")) : 50;
     if (e.nl) { e.p3 = 0.5; e.open = 0; e.close = 0; e.kind = "nl"; }
     var raw = ["I", "II", "III"].reduce(function(t, p){ return t + rawMax(e, p); }, 0);
@@ -762,21 +765,21 @@ function answeredCount(e, a){ return e.list.filter(function(q){ var u = a[q.key]
 
 function exItems(list, big){
   var res = store.get("oh_exres", {});
-  return list.map(function(e){ var r = res[e.code], sub = r ? "Điểm gần nhất: " + nf(r.total) + "/10" : (e.soon ? "" : e.list.length + " câu · ") + e.min + " phút", tag = exStateTag(e), go = e.soon ? "Xem →" : r ? "Làm lại →" : "Làm đề →";
+  return list.map(function(e){ var r = res[e.code], sub = (r ? "Điểm gần nhất: " + nf(r.total) + "/10" : (e.soon ? "" : e.list.length + " câu · ") + e.min + " phút") + (e.pass ? " · cần mật khẩu" : ""), tag = exStateTag(e), go = e.soon ? "Xem →" : r ? "Làm lại →" : "Làm đề →";
     return big ? '<a class="exitem" href="#' + e.id + '"><span><b>' + esc(e.name) + '</b><small>' + sub + '</small>' + tag + '</span><span class="go">' + go + '</span></a>'
                : '<a class="exitem" href="#' + e.id + '"><b>' + esc(e.name) + '</b><span>' + sub + '</span>' + tag + '</a>'; }).join("");
 }
 function exGroups(lop, big){
   var ex = examsOf(lop), ck = ex.filter(function(e){ return e.kind !== "on"; }), on = ex.filter(function(e){ return e.kind === "on"; });
   function grp(t, n, l){ return '<div class="exgrp"><h3>' + t + '<span>' + l.length + ' đề</span></h3><p class="note">' + n + '</p><div class="exlist">' + (l.length ? exItems(l, big) : '<p class="note">Đề đang cập nhật.</p>') + '</div></div>'; }
-  return grp("Đề thi thử cuối kì 1", "Đề đầy đủ như thi thật, bấm giờ, có điểm và lời giải.", ck) + grp("Đề ôn tập theo chủ đề", "Bài kiểm tra ngắn từng phần, làm nhanh để chắc kiến thức.", on);
+  return grp("Đề thi thử cuối kì 1", "Đề đầy đủ như thi thật, bấm giờ, có điểm và lời giải.", ck) + (!on.length && !DATA[lop] ? "" : grp("Đề ôn tập theo chủ đề", "Bài kiểm tra ngắn từng phần, làm nhanh để chắc kiến thức.", on));
 }
 function examCard(lop){
   if (!examsOf(lop).length) return "";
   return '<div class="excard"><div class="exh">' + icon("pen") + '<div><b>Đề thi &amp; ôn tập</b><span class="note">Nộp bài mới xem đáp án và lời giải.</span></div></div>' + exGroups(lop, false) + '</div>';
 }
 function viewExamHub(lop){
-  var mine = user && DATA[user.lop] ? user.lop : "10";
+  var mine = user && (DATA[user.lop] || examsOf(user.lop).length) ? user.lop : "10";
   if (lop && (DATA[lop] || examsOf(lop).length)) {
     var other = lop === "10" ? "11" : "10";
     app.innerHTML = '<div class="wrap band exhub"><div class="crumb"><a href="#trang-chu">Trang chủ</a> / <a href="#de-thi">Đề thi &amp; ôn tập</a> / ' + esc(DATA[lop] ? DATA[lop].name : "Hóa " + lop) + '</div>' +
@@ -785,7 +788,7 @@ function viewExamHub(lop){
       '<div class="nav" style="margin-top:24px"><a class="btn ghost" href="#de-thi">← Chọn lớp</a><a class="btn ghost" href="#de-thi-' + other + '">Xem đề Hóa ' + other + ' →</a></div></div>';
     return;
   }
-  var order = mine === "11" ? ["11","10"] : ["10","11"];
+  var order = [mine].concat(["10","11","12"].filter(function(k){ return k !== mine && (k !== "12" || examsOf(k).length); }));
   app.innerHTML = '<div class="wrap band exhub"><div class="crumb"><a href="#trang-chu">Trang chủ</a> / Đề thi &amp; ôn tập</div>' +
     '<h1>Đề thi &amp; ôn tập</h1><p class="lead">Chọn lớp của bạn để vào đề.</p>' +
     '<div class="hubgrid">' + order.map(function(k){
@@ -817,9 +820,9 @@ function viewExam(id){
   var e = EXAMS[id.toUpperCase()]; if (!e) { location.hash = "trang-chu"; return; }
   var st = store.get("oh_ex_" + e.code, null);
   if (st && st.done) return viewExamResult(e, st);
-  var crumb = e.nl ? '<div class="crumb"><a href="#trang-chu">Trang chủ</a> / <a href="#kiem-tra">Kiểm tra năng lực</a> / ' + DATA[e.lop].name + '</div>' : '<div class="crumb"><a href="#trang-chu">Trang chủ</a> / <a href="#de-thi-' + e.lop + '">Đề ' + DATA[e.lop].name + '</a> / ' + (e.kind === "on" ? "Đề ôn tập" : "Đề thi cuối kì") + '</div>';
+  var crumb = e.nl ? '<div class="crumb"><a href="#trang-chu">Trang chủ</a> / <a href="#kiem-tra">Kiểm tra năng lực</a> / ' + LN(e.lop) + '</div>' : '<div class="crumb"><a href="#trang-chu">Trang chủ</a> / <a href="#de-thi-' + e.lop + '">Đề ' + LN(e.lop) + '</a> / ' + (e.kind === "on" ? "Đề ôn tập" : "Đề thi cuối kì") + '</div>';
   if (e.soon || exState(e) === "soon") {
-    app.innerHTML = '<div class="wrap band">' + crumb + '<h1>' + esc(DATA[e.lop].name) + ' · ' + esc(e.name) + '</h1>' +
+    app.innerHTML = '<div class="wrap band">' + crumb + '<h1>' + esc(LN(e.lop)) + ' · ' + esc(e.name) + '</h1>' +
       '<div class="panel exintro"><div class="exfacts"><div><b>' + e.min + '</b><span>phút</span></div><div><b>10</b><span>điểm</span></div></div>' +
       '<p class="exlock">Đề mở lúc ' + fmtVN(e.open) + (e.close ? ', chốt bảng xếp hạng lúc ' + fmtVN(e.close, true) : '') + '.<span class="cd" id="ex-cd"></span></p>' +
       '<p class="note" style="margin:0">Bảng xếp hạng tính điểm lần làm đầu tiên, nộp trước giờ chốt. Đến giờ mở, trang tự tải đề.</p></div></div>';
@@ -832,16 +835,18 @@ function viewExam(id){
   if (!st) {
     var parts = ["I", "II", "III", "IV"].filter(function(k){ return e.parts[k]; });
     var stNow = exState(e), bxhNote = stNow === "live" ? '<p class="exlock">Đang mở thử thách: bài nộp trước ' + fmtVN(e.close, true) + ' được tính vào bảng xếp hạng (chỉ lần làm đầu tiên).</p>' : stNow === "closed" ? '<p class="note" style="margin:0 0 12px">Bảng xếp hạng của đề này đã chốt. Bạn vẫn làm để luyện, điểm không tính hạng.</p>' : '';
-    app.innerHTML = '<div class="wrap band">' + crumb + '<h1>' + esc(DATA[e.lop].name) + ' · ' + esc(e.name) + '</h1>' +
+    app.innerHTML = '<div class="wrap band">' + crumb + '<h1>' + esc(LN(e.lop)) + ' · ' + esc(e.name) + '</h1>' +
       '<div class="panel exintro"><div class="exfacts"><div><b>' + e.min + '</b><span>phút</span></div><div><b>' + e.list.length + '</b><span>câu</span></div><div><b>10</b><span>điểm</span></div></div>' +
       '<ul class="exparts">' + parts.map(function(k){ return '<li><b>' + PART_NAME[k] + '</b><span>' + e.parts[k].length + ' câu' + (k === "IV" ? " · tự chấm" : " · " + nf(maxOf(e, k)) + " điểm") + '</span></li>'; }).join("") + '</ul>' +
       '<p class="note" style="margin:0 0 16px">Làm hết một lượt rồi bấm Nộp bài. Bài được lưu tạm trên máy này, lỡ tải lại trang vẫn còn.' + (e.nl ? ' Hết ' + e.min + ' phút bài tự nộp. Nộp xong hiện điểm và đáp án.' : '') + (e.parts.II ? ' Phần Đúng/Sai: đúng 1 ý được 0,1 điểm, 2 ý 0,25, 3 ý 0,5, cả 4 ý 1 điểm.' : '') + '</p>' +
-      bxhNote + '<button class="btn" id="ex-start">Bắt đầu làm bài</button></div></div>';
+      bxhNote + (e.pass && store.get("oh_pw_" + e.code, "") !== e.pass ? '<form class="nlpass" id="ex-pf" novalidate><label class="f" for="ex-pw"><b>Nhập mật khẩu đề</b> <span class="note">(thầy gửi trong nhóm lớp)</span></label><input id="ex-pw" type="password" autocomplete="off"><div class="err" id="ex-perr"></div><button class="btn" type="submit">Vào làm bài</button></form>' : '<button class="btn" id="ex-start">Bắt đầu làm bài</button>') + '</div></div>';
+    if ($("ex-pf")) { $("ex-pf").onsubmit = function(ev){ ev.preventDefault(); var v = $("ex-pw").value.trim().toLowerCase();
+      if (v && v === e.pass) { store.set("oh_pw_" + e.code, v); store.set("oh_ex_" + e.code, {start: Date.now(), a: {}}); viewExam(id); } else { $("ex-perr").textContent = "Mật khẩu chưa đúng, bạn kiểm tra lại nhé."; $("ex-pw").select(); } }; return; }
     $("ex-start").onclick = function(){ store.set("oh_ex_" + e.code, {start: Date.now(), a: {}}); viewExam(id); };
     return;
   }
   var a = st.a || {};
-  var html = '<div class="wrap band exam">' + crumb + '<h1 style="font-size:clamp(24px,3.6vw,34px)">' + esc(DATA[e.lop].name) + ' · ' + esc(e.name) + '</h1>';
+  var html = '<div class="wrap band exam">' + crumb + '<h1 style="font-size:clamp(24px,3.6vw,34px)">' + esc(LN(e.lop)) + ' · ' + esc(e.name) + '</h1>';
   ["I", "II", "III", "IV"].forEach(function(k){
     if (!e.parts[k]) return;
     html += '<h2 class="exp-h">' + PART_NAME[k] + '</h2>';
@@ -894,7 +899,7 @@ function viewExamResult(e, st){
   var a = st.a || {}, s = st.s || gradeExam(e, a);
   var mins = st.end ? Math.max(1, Math.round((st.end - st.start) / 60000)) : 0;
   var msg = s.total >= 8 ? "Rất tốt, giữ phong độ này nhé!" : s.total >= 6.5 ? "Ổn rồi, sửa kĩ các câu sai là lên 8+." : e.nl ? "Xem lại đáp án các câu sai để biết mình cần ôn phần nào nhé." : "Xem lại lời giải và video các câu sai, rồi làm lại đề nhé.";
-  var html = '<div class="wrap band exam"><div class="crumb"><a href="#trang-chu">Trang chủ</a> / ' + (e.nl ? '<a href="#kiem-tra">Kiểm tra năng lực</a>' : '<a href="#de-thi-' + e.lop + '">Đề ' + DATA[e.lop].name + '</a>') + ' / Kết quả</div>' +
+  var html = '<div class="wrap band exam"><div class="crumb"><a href="#trang-chu">Trang chủ</a> / ' + (e.nl ? '<a href="#kiem-tra">Kiểm tra năng lực</a>' : '<a href="#de-thi-' + e.lop + '">Đề ' + LN(e.lop) + '</a>') + ' / Kết quả</div>' +
     '<h1 style="font-size:clamp(24px,3.6vw,34px)">' + esc(e.name) + '</h1>' +
     '<div class="panel exres"><div class="exscore"><b>' + nf(s.total) + '</b><span>/10</span></div><div style="flex:1 1 240px"><p style="margin:0 0 10px;font-weight:700">' + msg + '</p>' +
     '<div class="exsplit">' + ["I", "II", "III"].filter(function(k){ return e.parts[k]; }).map(function(k){ return '<span><small>' + PART_NAME[k].split(" · ")[0] + '</small><b>' + nf(s[k]) + '/' + nf(maxOf(e, k)) + '</b></span>'; }).join("") + '</div>' +
@@ -914,7 +919,7 @@ function viewExamResult(e, st){
       html += '<div class="exq ' + (wrong ? "bad" : k === "IV" ? "" : "good") + '"><p class="qt"><span class="tag">' + (k === "IV" ? "Tự chấm" : wrong ? "Sai" : "Đúng") + '</span><b>Câu ' + esc(q.num) + '.</b> ' + chem(q.text) + '</p>' + eImg(q.img) + body + sol + v + '</div>';
     });
   });
-  html += '<div class="nav" style="margin-top:20px">' + (e.nl ? '<a class="btn ghost" href="#kiem-tra">← Kiểm tra năng lực</a>' : '') + '<a class="btn ghost" href="#hoa' + e.lop + '">← Về ' + DATA[e.lop].name + '</a>' +
+  html += '<div class="nav" style="margin-top:20px">' + (e.nl ? '<a class="btn ghost" href="#kiem-tra">← Kiểm tra năng lực</a>' : '') + '<a class="btn ghost" href="#' + (DATA[e.lop] ? 'hoa' : 'de-thi-') + e.lop + '">← Về ' + LN(e.lop) + '</a>' +
     (e.nl ? [] : examsOf(e.lop)).filter(function(x){ return x !== e; }).map(function(x){ return '<a class="btn ghost" href="#' + x.id + '">' + esc(x.name) + ' →</a>'; }).join("") + '</div></div>';
   app.innerHTML = html;
   $("ex-onlywrong").onchange = function(){ app.querySelector(".exam").classList.toggle("onlywrong", this.checked); };
@@ -952,14 +957,14 @@ $("oh-who").addEventListener("click", function(e){ if (e.target.id === "oh-edit"
 function route(){
   var h = location.hash.slice(1) || "trang-chu";
   clearInterval(exTimer);
-  if (/^de-thi(-1[01])?$/.test(h)) { viewExamHub(h.slice(7)); document.getElementById("onhoa").scrollTop = 0; return; }
+  if (/^de-thi(-1[012])?$/.test(h)) { viewExamHub(h.slice(7)); document.getElementById("onhoa").scrollTop = 0; return; }
   if (h === "kiem-tra") { viewNL(); document.getElementById("onhoa").scrollTop = 0; return; }
   if (EXAMS[h.toUpperCase()] && EXAMS[h.toUpperCase()].nl && !nlOk()) { location.hash = "kiem-tra"; return; }
   if (EXAMS[h.toUpperCase()] && EXAMS[h.toUpperCase()].nl && !user) { viewNL(); openLogin(); return; }
   if (EXAMS[h.toUpperCase()]) { if (!user) { if (!app.querySelector(".exhub")) viewExamHub(EXAMS[h.toUpperCase()].lop); openLogin(); return; } viewExam(h); document.getElementById("onhoa").scrollTop = 0; return; }
   if (h === "cach-on") { if (!app.querySelector("#cach-on")) viewHome(); $("cach-on").scrollIntoView(); return; }
   if (/^ban-do-1[01]$/.test(h)) { viewMap(h.slice(7)); }
-  else if (/^hoa1[01]$/.test(h)) { if (!user) { viewHome(); openLogin(); return; } viewClass(h.slice(3)); }
+  else if (/^hoa1[012]$/.test(h)) { if (!user) { viewHome(); openLogin(); return; } viewClass(h.slice(3)); }
   else if (findLesson(h)) { if (!user) { viewHome(); openLogin(); return; } viewLesson(h); }
   else viewHome();
   document.getElementById("onhoa").scrollTop = 0;
